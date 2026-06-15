@@ -1,7 +1,31 @@
 html {
   font-size: 14px;
 }
+/* FULL PAGE LAYOUT FIX */
+html, body {
+    height: 100%;
+    margin: 0;
+}
 
+/* Wrapper takes full height */
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Content grows and pushes footer down */
+.content {
+    flex: 1;
+}
+
+/* Footer styling */
+.footer-custom {
+    background: #111;
+    color: white;
+    padding: 40px 0;
+    margin-top: auto;
+}
 @media (min-width: 768px) {
   html {
     font-size: 16px;
