@@ -2,48 +2,77 @@
 
 <div class="container mt-5">
 
-    <h1 class="mb-4">
-        Add Product
-    </h1>
+    <h2 class="mb-4">Add Product</h2>
 
-    <form method="post"
-          enctype="multipart/form-data">
+    <form method="post" enctype="multipart/form-data" id="productForm" novalidate>
 
+        <!-- 🔴 Summary error -->
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <!-- Product Name -->
         <div class="mb-3">
-            <label>Product Name</label>
-
-            <input asp-for="Name"
-                   class="form-control" />
+            <label class="form-label">Product Name</label>
+            <input asp-for="Name" class="form-control" id="Name" />
+            <span asp-validation-for="Name" class="text-danger"></span>
         </div>
 
+        <!-- Price -->
         <div class="mb-3">
-            <label>Price</label>
-
-            <input asp-for="Price"
-                   class="form-control" />
-        </div>
-        <div class="mb-3">
-            <label>Select Product Image</label>
-
-            <input type="file"
-                   name="ImageFile"
-                   class="form-control" />
+            <label class="form-label">Price</label>
+            <input asp-for="Price" class="form-control" id="Price" />
+            <span asp-validation-for="Price" class="text-danger"></span>
         </div>
 
-        
-
+        <!-- Image -->
         <div class="mb-3">
-            <label>Description</label>
-
-            <textarea asp-for="Description"
-                      class="form-control"></textarea>
+            <label class="form-label">Product Image</label>
+            <input type="file" name="ImageFile" class="form-control" />
         </div>
 
-        <button type="submit"
-                class="btn btn-dark">
-            Add Product
+        <!-- Description -->
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control" id="Description"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Save Product
         </button>
 
     </form>
-
 </div>
+
+<!-- 🔥 Client-side validation scripts -->
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("productForm").addEventListener("submit", function (e) {
+
+            let name = document.getElementById("Name").value.trim();
+            let price = document.getElementById("Price").value.trim();
+            let description = document.getElementById("Description").value.trim();
+
+            let errors = [];
+
+            if (name === "") {
+                errors.push("Product Name is required");
+            }
+
+            if (price === "" || isNaN(price) || Number(price) <= 0) {
+                errors.push("Valid Price is required");
+            }
+
+            if (description === "") {
+                errors.push("Description is required");
+            }
+
+            if (errors.length > 0) {
+                e.preventDefault(); // 🚫 STOP FORM SUBMIT
+
+                alert(errors.join("\n"));
+            }
+        });
+    </script>
+}
