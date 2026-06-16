@@ -5,29 +5,24 @@
     <h1 class="text-center mb-5">
         Our Products
     </h1>
-    <form method="get" class="mb-4">
 
+    <!-- Live Search -->
+    <div class="mb-4">
         <div class="input-group">
 
             <input type="text"
-                   name="searchTerm"
+                   id="searchBox"
                    class="form-control"
                    placeholder="Search products..." />
 
-            <button type="submit"
-                    class="btn btn-dark">
-                Search
-            </button>
-
         </div>
+    </div>
 
-    </form>
-
-    <div class="row">
+    <div class="row" id="productContainer">
 
         @foreach (var item in Model)
         {
-            <div class="col-md-4 mb-4">
+            <div class="col-md-4 mb-4 product-item">
 
                 <div class="card shadow-lg h-100">
 
@@ -35,13 +30,15 @@
                        asp-route-id="@item.Id">
 
                         <img src="@item.ImageUrl"
-                             class="card-img-top">
+                             class="card-img-top"
+                             alt="@item.Name"
+                             style="height:250px; object-fit:cover;">
 
                     </a>
 
                     <div class="card-body text-center">
 
-                        <h4>
+                        <h4 class="product-name">
                             <a asp-action="Details"
                                asp-route-id="@item.Id"
                                class="text-decoration-none text-dark">
@@ -49,11 +46,13 @@
                             </a>
                         </h4>
 
-                        <h4 class="fw-bold">
-                            @item.Name
-                        </h4>
+                        <p class="product-description">
+                            @item.Description
+                        </p>
 
-                        <p>@item.Description</p>
+                        <h5 class="fw-bold text-success">
+                            Rs. @item.Price
+                        </h5>
 
                         <a asp-action="AddToCart"
                            asp-route-id="@item.Id"
@@ -63,17 +62,21 @@
 
                         @if (Context.Session.GetString("Role") == "Admin")
                         {
-                            <a asp-action="Edit"
-                               asp-route-id="@item.Id"
-                               class="btn btn-warning mt-2">
-                                Edit
-                            </a>
+                            <div class="mt-2">
 
-                            <a asp-action="Delete"
-                               asp-route-id="@item.Id"
-                               class="btn btn-danger mt-2">
-                                Delete
-                            </a>
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-warning">
+                                    Edit
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-danger">
+                                    Delete
+                                </a>
+
+                            </div>
                         }
 
                     </div>
@@ -85,4 +88,60 @@
 
     </div>
 
+    <!-- Message when no products match -->
+    <div id="noResults"
+         class="text-center mt-4 text-danger fw-bold"
+         style="display:none;">
+        No products found.
+    </div>
+
 </div>
+
+@section Scripts{
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchBox = document.getElementById("searchBox");
+    const products = document.querySelectorAll(".product-item");
+    const noResults = document.getElementById("noResults");
+
+    searchBox.addEventListener("keyup", function () {
+
+        let searchValue = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        products.forEach(function (product) {
+
+            let name = product.querySelector(".product-name").innerText.toLowerCase();
+            let description = product.querySelector(".product-description").innerText.toLowerCase();
+
+            if (name.includes(searchValue) || description.includes(searchValue)) {
+
+                product.style.display = "block";
+                visibleCount++;
+
+            }
+            else {
+
+                product.style.display = "none";
+
+            }
+
+        });
+
+        if (visibleCount === 0) {
+            noResults.style.display = "block";
+        }
+        else {
+            noResults.style.display = "none";
+        }
+
+    });
+
+});
+
+</script>
+
+}
